@@ -1,0 +1,70 @@
+name: Quantum Shield Post-Quantum Scan
+description: Find quantum-vulnerable and weak cryptography (RSA, ECC, legacy TLS, SHA-1) in your code and configs, with a CycloneDX CBOM.
+author: PROJECT486 Labs
+branding:
+  icon: shield
+  color: gray-dark
+
+inputs:
+  path:
+    description: Folder to scan, relative to the workspace.
+    required: false
+    default: "."
+  fail-on:
+    description: Fail the job if a finding at or above this severity exists (critical, high, medium, low, info, none).
+    required: false
+    default: high
+  shelf-life:
+    description: How many years your data must stay confidential (drives harvest-now-decrypt-later urgency).
+    required: false
+    default: "10"
+  policy:
+    description: Algorithm policy, nist (default) or cnsa2 (reference check, not a certification).
+    required: false
+    default: nist
+  cbom:
+    description: Write a CycloneDX 1.6 cryptographic bill of materials (true or false).
+    required: false
+    default: "true"
+  website:
+    description: Optional public website to check for post-quantum TLS (for example example.com). Leave empty to skip.
+    required: false
+    default: ""
+
+outputs:
+  grade:
+    description: Project grade (A to F).
+    value: ${{ steps.scan.outputs.grade }}
+  score:
+    description: Project score (0 to 100).
+    value: ${{ steps.scan.outputs.score }}
+  findings:
+    description: Number of findings (excluding info).
+    value: ${{ steps.scan.outputs.findings }}
+  report:
+    description: Path of the Markdown report.
+    value: ${{ steps.scan.outputs.report }}
+  cbom:
+    description: Path of the CycloneDX CBOM (empty when disabled).
+    value: ${{ steps.scan.outputs.cbom }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version: "22"
+
+    - name: Quantum Shield scan
+      id: scan
+      shell: bash
+      env:
+        QS_PATH: ${{ inputs.path }}
+        QS_FAIL_ON: ${{ inputs.fail-on }}
+        QS_SHELF_LIFE: ${{ inputs.shelf-life }}
+        QS_POLICY: ${{ inputs.policy }}
+        QS_CBOM: ${{ inputs.cbom }}
+        QS_WEBSITE: ${{ inputs.website }}
+        QS_CLI: ${{ github.action_path }}/dist/quantum-shield.mjs
+      run: node "${{ github.action_path }}/scripts/run.mjs"
