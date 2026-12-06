@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: project486-labs/quantum-shield-action@v1
+      - uses: project486-labs/quantum-shield-action@v1.0.0
         with:
           fail-on: high          # critical | high | medium | low | info | none
       - uses: actions/upload-artifact@v4
